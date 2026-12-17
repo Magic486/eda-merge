@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+out/
+private/
+*.log
+*.eprj3
+*.epro2
+*.esch2
+*.epcb2
+*.enet
+!examples/**/*.enet
