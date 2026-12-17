@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from .core import InputError, load, project, review
+from .core import load, project, review
 from .report import render
 
 

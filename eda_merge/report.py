@@ -33,6 +33,9 @@ def issue_row(i):
         where += f' · 规则 {i["check"]+1}'
     if "path" in i:
         where += " · " + " / ".join(i["path"])
+        if i["kind"] == "divergent":
+            values = ["缺失" if x is None else str(x) for x in i["values"]]
+            where += f" · 原值 {values[0]}，甲 {values[1]}，乙 {values[2]}"
     if "ref" in i:
         where += " · " + i["ref"]
     return f'<li>{e(REASONS[i["kind"]])}　<small>{e(where)}</small></li>'

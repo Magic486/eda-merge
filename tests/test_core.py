@@ -1,5 +1,4 @@
 import copy
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -88,6 +87,10 @@ class Cases(unittest.TestCase):
 
     def test_stale_bridge_permission(self):
         self.l["JP2"]["props"]["Value"] = "1k"
+        self.assert_block("unknown")
+
+    def test_changed_pin_set_invalidates_bridge(self):
+        self.l["JP2"]["pins"]["3"] = "IN"
         self.assert_block("unknown")
 
     def test_reidentified_parts(self):

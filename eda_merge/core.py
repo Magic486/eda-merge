@@ -195,7 +195,8 @@ def inspect(snapshot, base, rules):
             continue
         ref = part["props"]["Designator"]
         # A changed part or footprint needs a fresh human bridge declaration.
-        if (any(base[uid]["props"].get(k) != part["props"].get(k)
+        if (set(base[uid]["pins"]) != set(part["pins"]) or
+                any(base[uid]["props"].get(k) != part["props"].get(k)
                 for k in (base[uid]["props"].keys() | part["props"].keys()) - {"Designator"})
                 or a not in part["pins"] or b not in part["pins"]):
             uncertain.append(ref)
