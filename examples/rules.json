@@ -1,0 +1,24 @@
+{
+  "bridges": [
+    [
+      "W1.1",
+      "W1.2"
+    ],
+    [
+      "W2.1",
+      "W2.2"
+    ]
+  ],
+  "checks": [
+    {
+      "from": "P1.1",
+      "to": "P2.1",
+      "expect": "connected"
+    },
+    {
+      "from": "P1.1",
+      "to": "P2.2",
+      "expect": "isolated"
+    }
+  ]
+}

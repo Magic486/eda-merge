@@ -1,0 +1,89 @@
+{
+  "components": {
+    "edge": {
+      "props": {
+        "Unique ID": "edge",
+        "Designator": "P1",
+        "Value": "PORT"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "SIGNAL",
+          "number": "1"
+        },
+        "2": {
+          "net": "GND",
+          "number": "2"
+        }
+      }
+    },
+    "target": {
+      "props": {
+        "Unique ID": "target",
+        "Designator": "P3",
+        "Value": "PORT"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "SENSE",
+          "number": "1"
+        },
+        "2": {
+          "net": "GND",
+          "number": "2"
+        }
+      }
+    },
+    "a": {
+      "props": {
+        "Unique ID": "a",
+        "Designator": "W1",
+        "Value": "LINK"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "SIGNAL",
+          "number": "1"
+        },
+        "2": {
+          "net": "SENSE",
+          "number": "2"
+        }
+      }
+    },
+    "b": {
+      "props": {
+        "Unique ID": "b",
+        "Designator": "W2",
+        "Value": "LINK"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "SIGNAL",
+          "number": "1"
+        },
+        "2": {
+          "net": "SENSE",
+          "number": "2"
+        }
+      }
+    },
+    "tag": {
+      "props": {
+        "Unique ID": "tag",
+        "Designator": "R1",
+        "Value": "1k"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "SIGNAL",
+          "number": "1"
+        },
+        "2": {
+          "net": "GND",
+          "number": "2"
+        }
+      }
+    }
+  }
+}
