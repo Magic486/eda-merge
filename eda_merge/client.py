@@ -15,8 +15,8 @@ def locate():
                                              "Programs/LCEDA-Pro/lceda-pro.exe")
 
 
-def call(*args):
-    p = subprocess.run([locate(), *args], capture_output=True, timeout=90,
+def call(*args, timeout=90):
+    p = subprocess.run([locate(), *args], capture_output=True, timeout=timeout,
                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     try:
         reply = json.loads(p.stdout.decode("utf-8-sig"))
@@ -41,5 +41,8 @@ def session(manifest):
 
 def snapshot(manifest, args):
     with session(manifest) as sid:
-        return call("invoke","--session",sid,"--code-file",str(Path(__file__).with_name("snapshot.js")),
-                    "--args",json.dumps(args,ensure_ascii=True,separators=(",",":")))
+        # Allow cold starts plus the document, disk and consistency waits.
+        # A timed-out invocation may still be running. Never replay it in place.
+        return call("invoke","--session",sid,"--timeout","150000",
+                    "--code-file",str(Path(__file__).with_name("snapshot.js")),
+                    "--args",json.dumps(args,ensure_ascii=True,separators=(",",":")),timeout=180)

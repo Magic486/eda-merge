@@ -111,7 +111,7 @@ def merge(base, left, right):
                     result[key] = v
             return result
         kind = "divergent"
-        if len(path) == 1:
+        if len(path) == 1 and any(v is ABSENT for v in (a, l, r)):
             kind = "add_add" if a is ABSENT else "delete_edit"
         values = [None if v is ABSENT else v for v in (a, l, r)]
         conflicts.append({"kind": kind, "path": path, "values": values})

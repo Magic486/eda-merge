@@ -147,6 +147,14 @@ def record(folder, name, data):
                                               ensure_ascii=False,indent=2),encoding="utf8")
 
 
+def validate_page(manifest, sch, page):
+    file = manifest.parent/"sch"/sch/(page+".esch2")
+    value = call("format","validate","--file",str(file))
+    ensure(value["ok"] and value["summary"]["error"] == 0, "专业版格式检查失败")
+    return {"records":value["input"]["records"],"summary":value["summary"],
+            "problems":value["problems"]}
+
+
 def run(inputs, out, sch, page):
     paths = [p.resolve(strict=True) for p in inputs]
     out = out.resolve()
@@ -160,6 +168,7 @@ def run(inputs, out, sch, page):
     mode = call("mode","query")["mode"]
     ensure(mode in ("HALF_OFFLINE","OFFLINE"), "需要本地工程模式")
     out.mkdir(parents=True,exist_ok=False)
+    baseline = validate_page(paths[0],sch,page)
     expected = None
     common = dict(schematicName=sch,pageName=page,pageId=info[0][2])
     for i, stage in enumerate(("base","left","right","write","reopen")):
@@ -183,10 +192,15 @@ def run(inputs, out, sch, page):
             actual, semantics, _, _ = inspect_project(copy,sch,page)
             ensure(actual==proposed and semantics==info[0][1], "回读工程与预期不符")
     ensure(all(inventory(p.parent)==j[3] for p,j in zip(paths,info)), "源工程内容发生变化")
+    final = validate_page(copy,sch,page)
+    (out/"validation.json").write_text(json.dumps({"base":baseline,"reopen":final},
+                                                  ensure_ascii=False,indent=2),encoding="utf8")
+    ensure(final["problems"] == baseline["problems"], "格式检查诊断变化，需人工核对")
     summary = dict(status="verified",scope="single-page-designators",mode=mode,
                    edits={base[k]:v for k,v in edits.items()},components=len(base),
                    pins=len(expected[2]),unnamed_pins=sum(not v for v in expected[2].values()),
-                   bom_rows=len(expected[3]),source_unchanged=True,project=copy.relative_to(out).as_posix())
+                   bom_rows=len(expected[3]),source_unchanged=True,format_summary=final["summary"],
+                   project=copy.relative_to(out).as_posix())
     (out/"verified.json").write_text(json.dumps(summary,indent=2),encoding="utf8")
     return summary
 

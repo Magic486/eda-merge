@@ -1,10 +1,12 @@
 import copy
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
 from eda_merge.core import InputError
-from eda_merge.native import export_signature, normalized_page, plan, run
+from eda_merge.native import export_signature, normalized_page, plan, record, run
+from eda_merge.native_report import STAGES, render
 
 
 def fixture():
@@ -23,6 +25,10 @@ class NativeTests(unittest.TestCase):
 
     def test_plan_different_objects(self):
         self.assertEqual(plan(self.base,self.left,self.right),{"a":"R11","b":"C11"})
+
+    def test_direct_rename_conflict_is_not_delete_edit(self):
+        with self.assertRaisesRegex(InputError, "divergent"):
+            plan(self.base,self.left,{"a":"R12","b":"C1"})
 
     def test_plan_rejects_unsafe_changes(self):
         for r in ({"a":"R22","b":"C1"},{"a":"R1","b":"R11"},{"b":"C1"},
@@ -73,3 +79,22 @@ class NativeTests(unittest.TestCase):
             with self.assertRaises(InputError):
                 run([path]*3,Path(d)/"out","S","P")
             self.assertFalse((Path(d)/"out").exists())
+
+    def test_report_rechecks_exports_and_rejects_stale_bom(self):
+        with TemporaryDirectory() as d:
+            folder = Path(d)
+            summary = {"status":"verified", "source_unchanged":True, "components":1,
+                       "pins":2, "unnamed_pins":1, "bom_rows":1, "format_summary":{"error":0}}
+            fmt = {"summary":{"error":0}, "records":15, "problems":[]}
+            (folder/"verified.json").write_text(json.dumps(summary),encoding="utf8")
+            (folder/"validation.json").write_text(json.dumps({"base":fmt,"reopen":fmt}),encoding="utf8")
+            for stage in STAGES:
+                data = fixture()
+                data.update(disk={"ok":True},sync={"ok":True})
+                if stage in ("left","write","reopen"):
+                    data = json.loads(json.dumps(data).replace("R1","R11"))
+                record(folder,stage+"-export",data)
+            self.assertIn("R11",render(folder))
+            (folder/"reopen-export"/"bom.csv").write_text(fixture()["bom"],encoding="utf8")
+            with self.assertRaises(InputError):
+                render(folder)
